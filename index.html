@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#061019">
+<title>فَوَران | Fawaran — المختبر الافتراضي لغليان المسبح</title>
+<meta name="description" content="فَوَران (Fawaran): منصة مختبر افتراضي ثلاثي الأبعاد لتجربة غليان المسبح — مقرر انتقال الحرارة — كلية هندسة النفط والغاز، جامعة الزاوية">
+<link rel="icon" href="assets/crest-128.png" type="image/png">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
+</head>
+<body class="view-home">
+
+<!-- ================= loader ================= -->
+<div id="loader">
+  <div class="loader-inner">
+    <div class="loader-crest"><img src="assets/crest.png" alt=""><i class="loader-orbit"></i></div>
+    <div class="loader-word">فَوَران</div>
+    <div class="loader-title">نُجهّز المختبر الافتراضي لغليان المسبح</div>
+    <div class="loader-bar"><span id="loader-fill"></span></div>
+    <div class="loader-sub" id="loader-msg">تحميل المحرك ثلاثي الأبعاد</div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="haze" x="-5%" y="-20%" width="110%" height="140%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.012 0.045" numOctaves="2" seed="4" result="n">
+      <animate attributeName="baseFrequency" dur="7s" values="0.012 0.045;0.014 0.06;0.012 0.045" repeatCount="indefinite"/>
+    </feTurbulence>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G"/>
+  </filter>
+</svg>
+
+<canvas id="world" role="img" aria-label="مختبر غليان المسبح ثلاثي الأبعاد: كأس ماء فوق موقد، سخان نحاسي، مزدوجات حرارية ووحدة تحكم"></canvas>
+<div id="goggle-overlay" aria-hidden="true"></div>
+<div id="alarm-fx" aria-hidden="true"></div>
+<div id="labels"></div>
+<div class="thermo-legend" id="thermo-legend" aria-hidden="true"><b id="tl-hi">120</b><i></i><b id="tl-lo">16</b><small>°C</small></div>
+
+<!-- ================= top bar ================= -->
+<header class="topbar">
+  <a class="brand" href="#home" data-go="home">
+    <img src="assets/crest-128.png" alt="شعار كلية هندسة النفط والغاز" class="brand-logo">
+    <span class="brand-text">
+      <strong class="wordmark">فَوَران<small>Fawaran</small></strong>
+      <span class="brand-sub"><b data-bind="college"></b>، <b data-bind="university"></b></span>
+    </span>
+  </a>
+  <nav class="nav" id="nav" aria-label="التنقل الرئيسي">
+    <button data-go="home" class="active">الرئيسية</button>
+    <button data-go="lab">المختبر</button>
+    <button data-go="theory">النظرية</button>
+    <button data-go="analysis">نتائجي</button>
+    <button data-go="quiz">الاختبار</button>
+    <button data-go="cert">الشهادة</button>
+  </nav>
+  <div class="tools">
+    <button id="btn-thermal" class="tool" aria-pressed="false" aria-label="الكاميرا الحرارية" data-tip="الكاميرا الحرارية (T)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/></svg></button>
+    <button id="btn-sound" class="tool" aria-pressed="true" aria-label="الصوت" data-tip="الصوت"></button>
+    <button id="btn-quality" class="tool q" aria-label="جودة العرض" data-tip="جودة العرض">HD</button>
+    <button id="btn-menu" class="tool menu-btn" aria-label="القائمة" aria-expanded="false" aria-controls="drawer"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <i class="tri-band" aria-hidden="true"></i>
+</header>
+
+<!-- mobile menu -->
+<aside class="drawer" id="drawer" aria-label="القائمة" aria-hidden="true">
+  <div class="drawer-head"><strong class="wordmark">فَوَران</strong><button class="tool" id="drawer-x" aria-label="إغلاق القائمة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="drawer-nav" aria-label="التنقل">
+    <button data-go="home">الرئيسية</button>
+    <button data-go="lab">المختبر</button>
+    <button data-go="theory">النظرية</button>
+    <button data-go="analysis">نتائجي</button>
+    <button data-go="quiz">الاختبار</button>
+    <button data-go="cert">الشهادة</button>
+  </nav>
+  <div class="drawer-tools">
+    <button data-act="thermal"><span>الكاميرا الحرارية</span><i class="sw"></i></button>
+    <button data-act="sound"><span>الصوت</span><i class="sw"></i></button>
+    <button data-act="quality"><span>جودة العرض</span><b class="num" id="drawer-q">HD</b></button>
+  </div>
+  <div class="drawer-credit">
+    <img src="assets/crest-128.png" alt="">
+    <div><b data-bind="college"></b><span data-bind="university"></span><small data-bind="department"></small></div>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<!-- ================= HOME ================= -->
+<section class="view" id="view-home">
+  <div class="home-wrap" data-edge>
+    <div class="home-col" data-edge>
+      <p class="hero-course"><span data-bind="course"></span><span class="en" data-bind="courseEn"></span></p>
+      <h1 class="hero-title" aria-label="غليان المسبح"><span class="t1">غليانُ</span> <span class="t2">المسبح</span></h1>
+      <p class="hero-sub">ادخل مختبراً حقيقياً بثلاثة أبعاد: املأ الكأس، أشعل الموقد، اضبط فرق الحرارة <b class="num">ΔTe</b>،
+        واحسب بنفسك الفيض الحراري ومعامل انتقال الحرارة لجهازك — حتى لحظة احتراق السطح.</p>
+      <div class="hero-cta">
+        <button class="btn primary big" data-go="lab">ادخل المختبر</button>
+        <button class="btn ghost big" data-go="theory">اقرأ النظرية أولاً</button>
+      </div>
+    </div>
+
+    <div class="live" id="live" data-edge>
+      <div class="live-head"><i class="rec"></i><b>تجربة حيّة</b><small>اسحب فرق الحرارة وشاهد الغليان يتبدّل</small>
+        <span class="live-regime" id="lv-reg">—</span></div>
+      <div class="live-body">
+        <div class="live-ctl">
+          <input type="range" id="lv-slider" min="0" max="1000" value="380" dir="ltr" aria-label="فرق الحرارة ΔTe">
+          <div class="live-ticks" dir="ltr" aria-hidden="true"><span>1</span><span>3</span><span>10</span><span>30</span><span>100 °C</span></div>
+        </div>
+        <div class="live-cell"><small>ΔTe</small><b id="lv-dte">—</b><u>°C</u></div>
+        <div class="live-cell"><small>q″</small><b id="lv-q">—</b><u>kW/m²</u></div>
+        <div class="live-cell"><small>h</small><b id="lv-h">—</b><u>kW/m²·K</u></div>
+        <svg class="live-curve" id="lv-curve" viewBox="0 0 220 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div>
+    </div>
+
+    <div class="credits" data-edge>
+      <img class="credits-crest" src="assets/crest.png" alt="شعار كلية هندسة النفط والغاز — جامعة الزاوية">
+      <div class="credits-inst"><strong data-bind="college"></strong><span data-bind="university"></span><em data-bind="department"></em></div>
+      <dl class="credits-people">
+        <div><dt>إعداد الطالب</dt><dd><b data-bind="author"></b><small data-bind="authorEn"></small></dd></div>
+        <div><dt>بإشراف</dt><dd><b data-bind="instructor"></b><small data-bind="instructorEn"></small></dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ================= LAB ================= -->
+<section class="view" id="view-lab">
+  <div class="chips" id="chips" data-edge aria-label="قراءات الأجهزة"></div>
+
+  <aside class="panel hud" id="hud" data-edge aria-label="أجهزة القياس">
+    <div class="tabs" role="tablist">
+      <button class="on" data-tab="inst">أجهزة القياس</button>
+      <button data-tab="sheet">ورقة البيانات</button>
+      <button data-tab="spec">جهازي</button>
+    </div>
+    <div class="tab on" id="tab-inst">
+      <div class="gauges" id="gauges"></div>
+      <div class="mini-curve"><svg id="mini-curve" viewBox="0 0 300 172" aria-hidden="true"></svg></div>
+    </div>
+    <div class="tab" id="tab-sheet">
+      <div class="sheet-wrap" id="sheet-wrap"><table class="sheet" id="sheet"></table></div>
+      <p class="sheet-note">تتحقق المنصة من حساباتك لكل قراءة فوراً. اضغط على قراءة لم تكتمل لإكمال حسابها.</p>
+    </div>
+    <div class="tab" id="tab-spec"><div id="spec"></div></div>
+  </aside>
+
+  <aside class="panel rail" id="rail" data-edge aria-label="خطوات التجربة">
+    <div class="rail-head">
+      <div><small>خطوات التجربة</small><strong id="proc-progress-text">0 / 13</strong></div>
+      <div class="ring-prog"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5"/><circle id="proc-ring" cx="18" cy="18" r="15.5"/></svg></div>
+    </div>
+    <div class="rail-steps" id="rail-steps"><ol class="steps" id="steps"></ol></div>
+  </aside>
+
+  <div class="dock panel" id="dock" data-edge>
+    <div class="mascot" id="mascot"></div>
+    <div class="dock-head" id="dock-head">
+      <span class="dock-num"><b id="dock-num">1</b><small id="dock-of">من 13</small></span>
+      <h3 id="sc-title">…</h3>
+      <button class="dock-min" id="dock-min" aria-label="تصغير البطاقة أو تكبيرها"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    </div>
+    <div class="seg" id="seg" aria-hidden="true"></div>
+    <div class="dock-tabs" role="tablist">
+      <button class="on" data-pane="step">الخطوة</button>
+      <button data-pane="sheet">القراءات</button>
+      <button data-pane="spec">جهازي</button>
+      <button data-pane="steps">الخطوات</button>
+    </div>
+    <div class="dock-pane on" id="pane-step">
+      <p id="sc-text"></p>
+      <div class="sc-actions" id="sc-actions"></div>
+      <div class="sc-hint" id="sc-hint" role="status" aria-live="polite"></div>
+    </div>
+    <div class="dock-pane" id="pane-sheet"></div>
+    <div class="dock-pane" id="pane-spec"></div>
+    <div class="dock-pane" id="pane-steps"></div>
+  </div>
+
+  <div class="fabs" id="fabs">
+    <button class="fab" id="fab-lens" aria-label="عدسة مكبّرة وحركة بطيئة" data-tip="العدسة والحركة البطيئة (L)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8M8 10.5h5M10.5 8v5"/></svg></button>
+    <button class="fab" id="fab-thermal" aria-label="الكاميرا الحرارية" data-tip="الكاميرا الحرارية (T)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0Z"/><path d="M12 9v7"/></svg></button>
+    <button class="fab" id="fab-calc" aria-label="آلة حاسبة" data-tip="آلة حاسبة"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5v.01"/></svg></button>
+    <button class="fab" id="fab-focus" aria-label="وضع التركيز: إخفاء اللوحات" data-tip="وضع التركيز (F)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4"/></svg></button>
+    <button class="fab" id="fab-recenter" aria-label="إعادة الكاميرا" data-tip="إعادة الكاميرا (R)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><circle cx="12" cy="12" r="2.2"/></svg></button>
+  </div>
+  <div class="alarm-banner" id="alarm-banner" role="alert"><i>!</i><b>…</b></div>
+  <div class="lens-badge" aria-hidden="true">عدسة مكبّرة · الزمن أبطأ ×5</div>
+</section>
+
+<!-- ================= PAGES ================= -->
+<section class="view page" id="view-theory"><div class="page-inner" id="theory"></div></section>
+<section class="view page" id="view-analysis"><div class="page-inner" id="analysis"></div></section>
+<section class="view page" id="view-quiz"><div class="page-inner" id="quiz"></div></section>
+<section class="view page" id="view-cert"><div class="page-inner" id="cert"></div></section>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modal-card"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
